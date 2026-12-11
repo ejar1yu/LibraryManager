@@ -159,12 +159,42 @@ public class MainFrame extends JFrame {
     }
 
     private void clearForm() {
+        titleField.setText("");
+        authorField.setText("");
+        yearField.setText("");
+        genreBox.setSelectedIndex(0);
     }
 
     private void addBook() {
+        try {
+            int year = readYear();
+            Book book = new Book(library.generateId(), titleField.getText(),
+                    authorField.getText(), year, (String) genreBox.getSelectedItem());
+            library.add(book);
+            clearForm();
+            refreshTable();
+        } catch (IllegalArgumentException ex) {
+            showError(ex.getMessage());
+        }
     }
 
+
     private void addMagazine() {
+        try {
+            int year = readYear();
+            String issueText = JOptionPane.showInputDialog(this, "Issue number:");
+            if (issueText == null) {return;
+            }
+            int issue = Integer.parseInt(issueText.trim());
+            Magazine magazine = new Magazine(library.generateId(), titleField.getText(), year, issue);
+            library.add(magazine);
+            clearForm();
+            refreshTable();
+        } catch (NumberFormatException ex) {
+            showError("Issue number must be a whole number.");
+        } catch (IllegalArgumentException ex) {
+            showError(ex.getMessage());
+        }
     }
 
     private void editSelected() {
