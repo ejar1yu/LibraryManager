@@ -1,0 +1,193 @@
+package com.library.ui;
+
+import com.library.model.Book;
+import com.library.model.Borrowable;
+import com.library.model.libraryItem;
+import com.library.model.Magazine;
+import com.library.service.Library;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.util.ArrayList;
+
+public class MainFrame extends JFrame {
+    private Library library = new Library();
+    private String keyword = "";
+
+    private JTextField titleField = new JTextField();
+    private JTextField authorField = new JTextField();
+    private JTextField yearField = new JTextField();
+    private JComboBox<String> genreBox = new JComboBox<>(Book.genres);
+
+    private JTextField searchField = new JTextField(15);
+
+    private DefaultTableModel tableModel = new DefaultTableModel(
+            new String[]{"Title", "Author", "Year", "Genre", "Status"}, 0) {
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+    private JTable table = new JTable(tableModel);
+
+    public MainFrame() {
+        setTitle("Personal Library Manager");
+        setSize(650, 350);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        JPanel formPanel = new JPanel(new GridLayout(4, 2, 5, 5));
+        formPanel.add(new JLabel("Title:"));
+        formPanel.add(titleField);
+        formPanel.add(new JLabel("Author:"));
+        formPanel.add(authorField);
+        formPanel.add(new JLabel("Year:"));
+        formPanel.add(yearField);
+        formPanel.add(new JLabel("Genre:"));
+        formPanel.add(genreBox);
+
+        JButton addBookButton = new JButton("Add Book");
+        JButton addMagazineButton = new JButton("Add Magazine");
+        JButton updateButton = new JButton("Update Selected");
+        JButton clearButton = new JButton("Clear Form");
+
+        JPanel formButtonPanel = new JPanel(new FlowLayout());
+        formButtonPanel.add(addBookButton);
+        formButtonPanel.add(addMagazineButton);
+        formButtonPanel.add(updateButton);
+        formButtonPanel.add(clearButton);
+
+        JButton searchButton = new JButton("Search");
+        JButton showAllButton = new JButton("Show All");
+
+        JPanel searchPanel = new JPanel(new FlowLayout());
+        searchPanel.add(new JLabel("Search title/author:"));
+        searchPanel.add(searchField);
+        searchPanel.add(searchButton);
+        searchPanel.add(showAllButton);
+
+        JPanel northPanel = new JPanel(new BorderLayout());
+        northPanel.add(formPanel, BorderLayout.NORTH);
+        northPanel.add(formButtonPanel, BorderLayout.CENTER);
+        northPanel.add(searchPanel, BorderLayout.SOUTH);
+
+        JButton editButton = new JButton("Edit Selected");
+        JButton deleteButton = new JButton("Delete Selected");
+        JButton borrowButton = new JButton("Borrow");
+        JButton returnButton = new JButton("Return");
+
+        JPanel bottomPanel = new JPanel(new FlowLayout());
+        bottomPanel.add(editButton);
+        bottomPanel.add(deleteButton);
+        bottomPanel.add(borrowButton);
+        bottomPanel.add(returnButton);
+
+        add(northPanel, BorderLayout.NORTH);
+        add(new JScrollPane(table), BorderLayout.CENTER);
+        add(bottomPanel, BorderLayout.SOUTH);
+
+        addBookButton.addActionListener(e -> addBook());
+        addMagazineButton.addActionListener(e -> addMagazine());
+        updateButton.addActionListener(e -> updateSelected());
+        clearButton.addActionListener(e -> clearForm());
+        searchButton.addActionListener(e -> search());
+        showAllButton.addActionListener(e -> showAll());
+        editButton.addActionListener(e -> editSelected());
+        deleteButton.addActionListener(e -> deleteSelected());
+        borrowButton.addActionListener(e -> borrowSelected());
+        returnButton.addActionListener(e -> returnSelected());
+
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    showDetails();
+                }
+            }
+        });
+
+        refreshTable();
+    }
+
+    private void refreshTable() {
+        tableModel.setRowCount(0);
+        ArrayList<libraryItem> items = library.search(keyword);
+
+        for (int i = 0; i < items.size(); i++) {
+            libraryItem item = items.get(i);
+
+            String author = "-";
+            String genre = "Magazine";
+            if (item instanceof Book) {
+                Book book = (Book) item;
+                author = book.getAuthor();
+                genre = book.getGenre();
+            }
+
+            String status = "Available";
+            if (item instanceof Borrowable) {
+                Borrowable b = (Borrowable) item;
+                if (b.isBorrowed()) {
+                    status = "Borrowed by " + b.getBorrowerName();
+                }
+            }
+
+            tableModel.addRow(new Object[]{item.getTitle(), author, item.getYear(), genre, status});
+        }
+    }
+
+    private libraryItem getSelectedItem() {
+        int row = table.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Please select a row first.");
+            return null;
+        }
+        return library.search(keyword).get(row);
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private int readYear() {
+        try {
+            return Integer.parseInt(yearField.getText().trim());
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Year must be a whole number between "
+                    + libraryItem.MIN_YEAR + " and " + libraryItem.maxYear() + ".");
+        }
+    }
+
+    private void clearForm() {
+    }
+
+    private void addBook() {
+    }
+
+    private void addMagazine() {
+    }
+
+    private void editSelected() {
+    }
+
+    private void updateSelected() {
+    }
+
+    private void deleteSelected() {
+    }
+
+    private void search() {
+    }
+
+    private void showAll() {
+    }
+
+    private void borrowSelected() {
+    }
+
+    private void returnSelected() {
+    }
+
+    private void showDetails() {
+    }
+}
