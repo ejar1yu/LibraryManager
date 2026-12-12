@@ -23,7 +23,7 @@ public class MainFrame extends JFrame {
     private JTextField searchField = new JTextField(15);
 
     private DefaultTableModel tableModel = new DefaultTableModel(
-            new String[]{"Title", "Author", "Year", "Genre", "Status"}, 0) {
+            new String[]{"ID", "Title", "Author", "Year", "Genre", "Issue", "Status"}, 0) {
         public boolean isCellEditable(int row, int column) {
             return false;
         }
@@ -32,10 +32,12 @@ public class MainFrame extends JFrame {
 
     public MainFrame() {
         setTitle("Personal Library Manager");
-        setSize(650, 350);
+        setSize(850, 550);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
+        table.getColumnModel().getColumn(0).setMaxWidth(50);
+        table.getColumnModel().getColumn(0).setPreferredWidth(40);
 
         JPanel formPanel = new JPanel(new GridLayout(4, 2, 5, 5));
         formPanel.add(new JLabel("Title:"));
@@ -118,10 +120,14 @@ public class MainFrame extends JFrame {
 
             String author = "-";
             String genre = "Magazine";
+            String issue = "-";
             if (item instanceof Book) {
                 Book book = (Book) item;
                 author = book.getAuthor();
                 genre = book.getGenre();
+            } else if (item instanceof Magazine) {
+                Magazine magazine = (Magazine) item;
+                issue = String.valueOf(magazine.getIssueNumber());
             }
 
             String status = "Available";
@@ -132,7 +138,8 @@ public class MainFrame extends JFrame {
                 }
             }
 
-            tableModel.addRow(new Object[]{item.getTitle(), author, item.getYear(), genre, status});
+            tableModel.addRow(new Object[]{item.getId(), item.getTitle(), author,
+                    item.getYear(), genre, issue, status});
         }
     }
 
@@ -183,8 +190,7 @@ public class MainFrame extends JFrame {
         try {
             int year = readYear();
             String issueText = JOptionPane.showInputDialog(this, "Issue number:");
-            if (issueText == null) {return;
-            }
+            if (issueText == null) {return;}
             int issue = Integer.parseInt(issueText.trim());
             Magazine magazine = new Magazine(library.generateId(), titleField.getText(), year, issue);
             library.add(magazine);

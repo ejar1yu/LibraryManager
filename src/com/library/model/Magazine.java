@@ -62,7 +62,9 @@ public class Magazine extends libraryItem implements Borrowable {
     public String getCreator(){return "";}
 
     @Override
-    public String getSummary(){return getTitle() + " (Issue #" + issueNumber + ")";}
+    public String getSummary(){
+        return "#" + getId() + " " + getTitle() + " (Issue #" + issueNumber + ")";
+    }
 
     @Override
     public int getReturnDays(){return 7;}
