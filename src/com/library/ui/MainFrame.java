@@ -198,12 +198,60 @@ public class MainFrame extends JFrame {
     }
 
     private void editSelected() {
+        libraryItem item = getSelectedItem();
+        if (item == null) {
+            return;
+        }
+        titleField.setText(item.getTitle());
+        yearField.setText(String.valueOf(item.getYear()));
+        if (item instanceof Book) {
+            Book book = (Book) item;
+            authorField.setText(book.getAuthor());
+            genreBox.setSelectedItem(book.getGenre());
+        }
     }
 
     private void updateSelected() {
+        libraryItem old = getSelectedItem();
+        if (old == null) {
+            return;
+        }
+        try {
+            int year = readYear();
+            libraryItem newItem;
+            if (old instanceof Book) {
+                newItem = new Book(old.getId(), titleField.getText(), authorField.getText(), year, (String) genreBox.getSelectedItem());
+            } else {
+                Magazine oldMagazine = (Magazine) old;
+                newItem = new Magazine(old.getId(), titleField.getText(), year,
+                        oldMagazine.getIssueNumber());
+            }
+
+            Borrowable oldBorrowable = (Borrowable) old;
+            if (oldBorrowable.isBorrowed()) {
+                ((Borrowable) newItem).borrow(oldBorrowable.getBorrowerName());
+            }
+
+            library.update(newItem);
+            clearForm();
+            refreshTable();
+        } catch (IllegalArgumentException ex) {
+            showError(ex.getMessage());
+        }
     }
 
     private void deleteSelected() {
+        libraryItem item = getSelectedItem();
+        if (item == null) {
+            return;
+        }
+        int choice = JOptionPane.showConfirmDialog(this,
+                "Delete " + item.getSummary() + "?", "Confirm delete",
+                JOptionPane.YES_NO_OPTION);
+        if (choice == JOptionPane.YES_OPTION) {
+            library.remove(item.getId());
+            refreshTable();
+        }
     }
 
     private void search() {
