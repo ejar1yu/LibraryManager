@@ -255,17 +255,56 @@ public class MainFrame extends JFrame {
     }
 
     private void search() {
+        keyword = searchField.getText();
+        refreshTable();
     }
 
     private void showAll() {
+        keyword = "";
+        searchField.setText("");
+        refreshTable();
     }
 
     private void borrowSelected() {
+        libraryItem item = getSelectedItem();
+        if (item == null) {
+            return;
+        }
+        if (((Borrowable) item).isBorrowed()) {
+            showError("This item is already borrowed.");
+            return;
+        }
+        String name = JOptionPane.showInputDialog(this, "Borrower's name:");
+        if (name == null) {
+            return;
+        }
+        try {
+            library.borrow(item.getId(), name);
+            refreshTable();
+            JOptionPane.showMessageDialog(this,
+                    "Please return within " + item.getReturnDays() + " days.");
+        } catch (IllegalArgumentException ex) {
+            showError(ex.getMessage());
+        }
     }
 
     private void returnSelected() {
+        libraryItem item = getSelectedItem();
+        if (item == null) {
+            return;
+        }
+        try {
+            library.returnItem(item.getId());
+            refreshTable();
+        } catch (IllegalStateException ex) {
+            showError(ex.getMessage());
+        }
     }
 
     private void showDetails() {
+        libraryItem item = getSelectedItem();
+        if (item != null) {
+            JOptionPane.showMessageDialog(this, item.getDetails());
+        }
     }
 }
